@@ -1,0 +1,17 @@
+{
+  "name": "Halifax Weather Intelligence",
+  "dataColors": [
+    "#60A5FA",
+    "#2DD4BF",
+    "#38BDF8",
+    "#F59E0B",
+    "#A78BFA",
+    "#FB7185"
+  ],
+  "background": "#0B1625",
+  "foreground": "#F8FAFC",
+  "tableAccent": "#60A5FA",
+  "good": "#34D399",
+  "neutral": "#F59E0B",
+  "bad": "#FB7185"
+}
