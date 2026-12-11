@@ -1,11 +1,11 @@
-# Halifax Weather Data Pipeline
+# Halifax Weather Data Pipeline | Power BI Analytics
 
 [![Daily Weather Pipeline](https://github.com/vishusinghsohi/weather-pipeline/actions/workflows/daily_pipeline.yml/badge.svg)](https://github.com/vishusinghsohi/weather-pipeline/actions/workflows/daily_pipeline.yml)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![BigQuery](https://img.shields.io/badge/Warehouse-Google%20BigQuery-4285F4?logo=googlecloud&logoColor=white)
 ![dbt](https://img.shields.io/badge/Transform-dbt-FF694B)
 
-An end-to-end **batch data engineering project** that retrieves Halifax's seven-day weather forecast from the [Open-Meteo API](https://open-meteo.com/), loads records into **Google BigQuery** using Python and **dlt**, transforms and tests them with **dbt**, and automates execution with **GitHub Actions**.
+An end-to-end **batch data engineering project** that retrieves Halifax's seven-day weather forecast from the [Open-Meteo API](https://open-meteo.com/), loads records into **Google BigQuery** using Python and **dlt**, transforms and tests them with **dbt**, and automates execution with **GitHub Actions**. An interactive **Power BI Desktop report** connects to a current-seven-day BigQuery view through **DirectQuery**.
 
 **What it demonstrates:** REST API integration, JSON transformation, retries and error handling, ELT architecture, merge-based loading, cloud warehousing, SQL modeling, data quality testing, credential management, and scheduled automation.
 
@@ -18,12 +18,13 @@ flowchart LR
     C --> D[("BigQuery raw_weather<br/>raw_weather_daily")]
     D --> E["dbt Core + SQL<br/>fct_weather_summary"]
     E --> F[("BigQuery weather_analytics<br/>fct_weather_summary")]
-    F -. "Dashboard connection: planned" .-> G["Power BI / BI dashboard"]
+    F --> V["BigQuery view<br/>v_weather_current"]
+    V --> G["Power BI Desktop<br/>DirectQuery report"]
     H["GitHub Actions<br/>daily at 12:00 UTC"] -. "runs" .-> B
     H -. "dbt run + test" .-> E
 ```
 
-The ingestion and dbt stages are implemented. The **Power BI integration is planned**, not presented as a deployed live dashboard.
+The ingestion and dbt stages are implemented, and an interactive Power BI Desktop report is checked into this repository. **Power BI Service publishing and a public viewing link are not yet verified.**
 
 ## Pipeline workflow
 
@@ -44,7 +45,7 @@ The ingestion and dbt stages are implemented. The **Power BI integration is plan
 | Transformations & tests | dbt Core, SQL, YAML |
 | Automation | GitHub Actions |
 | Version control | Git, GitHub |
-| Visualization | Power BI **planned** |
+| Visualization | **Power BI Desktop** (interactive `.pbix`, BigQuery DirectQuery) |
 
 ## Warehouse tables
 
@@ -77,6 +78,13 @@ weather-pipeline/
 │       ├── fct_weather_summary.sql        # Analytics model
 │       ├── source.yml                     # BigQuery source definition
 │       └── schema.yml                     # Model descriptions/tests
+├── powerbi/
+│   ├── reports/Halifax Weather Intelligence.pbix
+│   ├── screenshots/dashboard_overview.png
+│   ├── screenshots/forecast_explorer.png
+│   ├── current_7day_view.sql               # BigQuery rolling seven-day view
+│   ├── dax_measures.md
+│   └── README.md
 ├── ingest_weather.py                      # API and dlt pipeline
 ├── requirements.txt                       # Python dependencies
 ├── .gitignore                             # Ignore credentials and generated files
@@ -132,7 +140,7 @@ GitHub Actions cron jobs may start later than the exact scheduled minute. Automa
 
 - API responses can time out; the ingestion client implements retry and timeout handling.
 - Using `merge` prevents repeated forecast dates from being appended as separate logical records, but **it does not automatically delete dates that fall outside the new seven-day window**.
-- The existing analytics model does not currently filter old forecast dates; a current-week dashboard needs a date filter or a revised model.
+- The existing analytics model does not filter old forecast dates, but the Power BI report uses a separate **rolling seven-day BigQuery view**, defined in [`powerbi/current_7day_view.sql`](powerbi/current_7day_view.sql).
 - Source-level tests are defined in `source.yml`; the current workflow explicitly runs selected weather **model** tests. Source tests can be run separately with `dbt test --select source:raw_weather`.
 - Raw weather forecasts can change as new predictions are published. This design does not retain every prior forecast version.
 
@@ -143,13 +151,34 @@ GitHub Actions cron jobs may start later than the exact scheduled minute. Automa
 - Use **PySpark** to process larger multi-city historical datasets.
 - Add broader dbt validity and freshness checks and a deliberate forecast retention strategy.
 - Introduce **Apache Airflow** for multi-stage orchestration once the additional workloads are in place.
-- Publish a connected **Power BI** forecast and historical-weather dashboard.
+- Publish the existing **Power BI** forecast report to Power BI Service with appropriate credentials and sharing permissions; add a separate historical-weather page when historical data exists.
 
 ## Project purpose
 
 This is an educational portfolio project demonstrating how a lightweight Python API integration becomes a testable, cloud-based, scheduled **ELT pipeline**. The repository includes working source code and a record of GitHub Actions runs; planned extensions are listed separately from implemented functionality.
 
+## Interactive Power BI dashboard
 
-## Power BI dashboard build kit
+The **Halifax Weather Intelligence** report is available as a downloadable Power BI Desktop file. It connects to `modern-data-portfolio.weather_analytics.v_weather_current` using BigQuery **DirectQuery** rather than a static CSV. The source pipeline updates on a daily GitHub Actions schedule; data freshness still depends on successful pipeline runs and Power BI queries.
 
-A Power BI dashboard is **in development**. The repository now contains a [Power BI setup guide](powerbi/README.md), [current seven-day BigQuery view](powerbi/current_7day_view.sql), [Power BI theme](powerbi/halifax_weather_theme.json), and [DAX measure definitions](powerbi/dax_measures.md). These files are ready for building the connected report, but **no Power BI report has been published yet**.
+**[Download the Power BI report (.pbix)](powerbi/reports/Halifax%20Weather%20Intelligence.pbix)** · [Power BI documentation and setup](powerbi/README.md) · [DAX measures](powerbi/dax_measures.md)
+
+### Forecast overview
+
+![Halifax Weather Intelligence — forecast overview](powerbi/screenshots/dashboard_overview.png)
+
+### Forecast explorer
+
+![Halifax Weather Intelligence — interactive forecast explorer](powerbi/screenshots/forecast_explorer.png)
+
+The report contains interactive forecast-date selections, temperature and precipitation charts, summary metrics, and page navigation. The screenshots reflect a point-in-time Power BI Desktop rendering; forecast values will change with new API data. The **>5 mm rain flag is a project-defined threshold, not an official weather alert**.
+
+**Availability:** The `.pbix` is hosted here for portfolio review and local download. It is **not yet a publicly accessible Power BI Service report**. Opening the report and refreshing live BigQuery queries requires authorized Google Cloud access.
+
+### Recreate the BigQuery connection
+
+1. Run the [rolling seven-day view SQL](powerbi/current_7day_view.sql) in your own BigQuery environment.
+2. Open the [Power BI Desktop report](powerbi/reports/Halifax%20Weather%20Intelligence.pbix).
+3. Sign in to Google BigQuery with an account authorized for the project, dataset and query jobs.
+
+> **Security:** Never commit Google Cloud service-account keys. The Power BI report should be reviewed for data-source metadata and sensitive content before public distribution.
