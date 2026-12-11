@@ -148,3 +148,8 @@ GitHub Actions cron jobs may start later than the exact scheduled minute. Automa
 ## Project purpose
 
 This is an educational portfolio project demonstrating how a lightweight Python API integration becomes a testable, cloud-based, scheduled **ELT pipeline**. The repository includes working source code and a record of GitHub Actions runs; planned extensions are listed separately from implemented functionality.
+
+
+## Power BI dashboard build kit
+
+A Power BI dashboard is **in development**. The repository now contains a [Power BI setup guide](powerbi/README.md), [current seven-day BigQuery view](powerbi/current_7day_view.sql), [Power BI theme](powerbi/halifax_weather_theme.json), and [DAX measure definitions](powerbi/dax_measures.md). These files are ready for building the connected report, but **no Power BI report has been published yet**.
