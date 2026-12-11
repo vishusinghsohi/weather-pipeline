@@ -1,6 +1,18 @@
 # Halifax Weather Intelligence — Power BI Dashboard
 
-**Status:** Power BI starter files are prepared; the report itself is **not yet published**. This directory contains a validated-style minimal JSON theme, BigQuery view SQL, and DAX measure definitions. It does not contain a `.pbix` file.
+**Status:** The interactive Power BI Desktop report is completed and stored in this repository as a downloadable `.pbix`, with screenshots from both report pages. **Power BI Service publishing and public access have not been verified.** This directory also includes a theme, BigQuery rolling-seven-day view SQL and DAX measure documentation.
+
+## Report and screenshots
+
+- [Download interactive report (.pbix)](reports/Halifax%20Weather%20Intelligence.pbix)
+- [Forecast overview screenshot](screenshots/dashboard_overview.png)
+- [Forecast explorer screenshot](screenshots/forecast_explorer.png)
+
+![Weather dashboard overview](screenshots/dashboard_overview.png)
+
+![Weather forecast explorer](screenshots/forecast_explorer.png)
+
+The report uses a BigQuery **DirectQuery** model. Report values depend on permission to access its configured Google Cloud project. The screenshots are point-in-time, not a live web embed.
 
 ## Data flow
 
@@ -55,7 +67,7 @@ If the report page remains light, use **Format page > Canvas background** to set
 
 See `powerbi/dax_measures.md`. Create each DAX measure using **Modeling > New measure**, one at a time.
 
-## Step 5: Build report visuals (16:9 page)
+## Step 5: Explore the existing report visuals (16:9 page)
 
 | Placement | Visual | Fields |
 | --- | --- | --- |
@@ -72,9 +84,9 @@ For the line/column charts, use the actual `forecast_date` rather than the autom
 
 **Optional:** Add a KPI showing `Forecast Days` to verify that the data source is up to date.
 
-## Step 6: Publish carefully
+## Step 6: Publish to Power BI Service when ready
 
-1. Save the Power BI Desktop file as `Halifax_Weather_Intelligence.pbix` under a local `powerbi` directory.
+1. Download and open [`Halifax Weather Intelligence.pbix`](reports/Halifax%20Weather%20Intelligence.pbix) in Power BI Desktop. Save a working copy locally.
 2. Use **Home > Publish** and choose a Power BI workspace if your account permits.
 3. In Power BI Service, configure the BigQuery cloud connection credentials.
 4. Confirm the report shows updated results after a successful scheduled GitHub Actions run.
@@ -82,12 +94,13 @@ For the line/column charts, use the actual `forecast_date` rather than the autom
 
 **Important:** DirectQuery is cloud-connected, but it is not push-based real-time streaming. Viewing or refreshing the report can execute billable BigQuery queries. Public sharing/embedding is subject to Power BI tenant and licensing policies. Never publish Google service-account keys.
 
-## Next deliverables for recruiters
+## Recruiter-ready deliverables
 
-- Screenshot of the completed KPI cards and charts
-- Screenshot of the successful GitHub Actions workflow
-- `.pbix` report file if safe and appropriate to publish
-- Link to the published report if its permissions allow it
-- Updated main repository README with verified screenshots and a working report link
+- [x] Dashboard overview screenshot
+- [x] Forecast explorer screenshot
+- [x] Downloadable `.pbix` Power BI Desktop report
+- [x] Main repository README showcasing the report
+- [ ] Published Power BI Service report link, if sharing permissions permit
+- [ ] Additional pipeline run screenshot and notes, if desired
 
 **References:** [BigQuery connector](https://learn.microsoft.com/en-us/power-query/connectors/google-bigquery), [Power BI themes](https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-report-themes), [Automatic page refresh](https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-automatic-page-refresh).
